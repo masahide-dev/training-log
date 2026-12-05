@@ -1,5 +1,5 @@
 // オフライン対応：自分のファイルは「ネット優先・失敗したらキャッシュ」、CDNは「キャッシュ優先」
-const CACHE = 'training-log-v2';
+const CACHE = 'training-log-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
   './js/app.js', './js/store.js', './js/config.js', './js/defaults.js', './js/util.js', './js/ui.js',

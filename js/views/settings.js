@@ -39,6 +39,7 @@ export function render() {
          <div class="row gap"><button class="btn" data-action="sync-now">今すぐ同期</button>
          <button class="btn ghost" data-action="signout">ログアウト</button></div>`
       : `<p><span class="status st-${s.status}">${esc(s.message)}</span></p>
+         <p class="muted small">接続先：${esc(cfg.url)}</p>
          <label class="block">メールアドレス<input type="email" id="sb-email" autocomplete="username"></label>
          <label class="block">パスワード<input type="password" id="sb-pass" autocomplete="current-password"></label>
          <div class="row gap"><button class="btn primary" data-action="signin">ログイン</button>
@@ -134,7 +135,7 @@ export const actions = {
   'save-sb': async () => {
     const url = document.getElementById('sb-url').value;
     const key = document.getElementById('sb-key').value;
-    if (!/^https:\/\/.+/.test(url.trim()) || !key.trim()) return toast('URLとキーを入力してください');
+    if (!url.trim() || !key.trim()) return toast('URLとキーを入力してください');
     store.setRemoteConfig(url, key);
     toast('保存しました。再読み込みします');
     setTimeout(() => location.reload(), 800);
