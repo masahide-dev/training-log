@@ -1,5 +1,6 @@
 // 設定：ローテーション・メニュー編集・種目編集・タイマー・同期・バックアップ
 import * as store from '../store.js';
+import { APP_VERSION } from '../version.js';
 import { EQUIP, SET_TYPES, schemeLabel } from '../defaults.js';
 import { esc, fmtNum, toNum, uid, debounce, normalizeWidth } from '../util.js';
 import { exName, exerciseOptions, partOptions, equipOptions, templateParts, partChip, toast, go } from '../ui.js';
@@ -100,7 +101,7 @@ export function render() {
         <label class="btn file-btn">バックアップから復元<input type="file" accept=".json,application/json" data-action-change="restore" hidden></label>
       </div>
     </section>
-    <p class="muted small center">Training Log v1</p>`;
+    <p class="muted small center">バージョン ${APP_VERSION}</p>`;
 }
 
 const putSettings = (patch) => store.put('settings', { ...store.settings(), ...patch });
