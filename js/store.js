@@ -181,7 +181,14 @@ export function getRemoteConfig() {
 }
 
 export function setRemoteConfig(url, key) {
-  safeSet(CFG_KEY, JSON.stringify({ url: url.trim(), key: key.trim() }));
+  // 「https://xxxx.supabase.co/rest/v1/」のように後ろが付いていても https://xxxx.supabase.co に揃える
+  let u = url.trim();
+  try {
+    u = new URL(u).origin;
+  } catch {
+    /* そのまま */
+  }
+  safeSet(CFG_KEY, JSON.stringify({ url: u, key: key.trim() }));
 }
 
 export const remoteConfigured = () => {
