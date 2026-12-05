@@ -170,25 +170,35 @@ let syncing = false;
 let syncAgain = false;
 let syncTimer = null;
 
+/**
+ * Supabaseの接続先URLを https://xxxx.supabase.co の形に揃える
+ * - 後ろの /rest/v1/ などを取り除く
+ * - ダッシュボードのURL（supabase.com/dashboard/project/xxxx）が貼られたらプロジェクトURLに直す
+ */
+export function normalizeSupabaseUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const dash = s.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+  if (dash) return `https://${dash[1].toLowerCase()}.supabase.co`;
+  try {
+    return new URL(/^https?:\/\//.test(s) ? s : `https://${s}`).origin;
+  } catch {
+    return s;
+  }
+}
+
 export function getRemoteConfig() {
   try {
     const saved = JSON.parse(safeGet(CFG_KEY) || 'null');
-    if (saved && saved.url && saved.key) return saved;
+    if (saved && saved.url && saved.key) return { url: normalizeSupabaseUrl(saved.url), key: saved.key.trim() };
   } catch {
     /* noop */
   }
-  return { url: SUPABASE_URL, key: SUPABASE_ANON_KEY };
+  return { url: normalizeSupabaseUrl(SUPABASE_URL), key: SUPABASE_ANON_KEY.trim() };
 }
 
 export function setRemoteConfig(url, key) {
-  // 「https://xxxx.supabase.co/rest/v1/」のように後ろが付いていても https://xxxx.supabase.co に揃える
-  let u = url.trim();
-  try {
-    u = new URL(u).origin;
-  } catch {
-    /* そのまま */
-  }
-  safeSet(CFG_KEY, JSON.stringify({ url: u, key: key.trim() }));
+  safeSet(CFG_KEY, JSON.stringify({ url: normalizeSupabaseUrl(url), key: key.trim() }));
 }
 
 export const remoteConfigured = () => {
