@@ -27,3 +27,8 @@ test('アシスト懸垂は軽くするのが成長', () => {
 test('初回は提案なし', () => {
   assert.equal(suggest(bench, null, [8, 8]).tone, 'new');
 });
+
+test('ドロップセットは提案の判定に使わない', () => {
+  const prev = { sets: [...sets([[50, 8], [50, 8], [50, 8], [50, 8]], 8), { w: 35, r: 5, target: null, drop: true }] };
+  assert.deepEqual(suggest(bench, prev, [8, 8, 8, 8]).weights, [52.5, 52.5, 52.5, 52.5]);
+});

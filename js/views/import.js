@@ -60,7 +60,7 @@ function mappingSection() {
       const v = imp.map[n.name];
       const def = imp.newDefs[n.name];
       return `<li class="map-row">
-        <div><b>${esc(n.name)}</b> <span class="muted small">${n.count}回</span></div>
+        <div><b>${esc(n.name)}</b> <span class="muted small">${n.count}日分</span></div>
         <select data-action-change="map" data-name="${esc(n.name)}">
           <option value="new" ${v === 'new' ? 'selected' : ''}>＋ 新しい種目として登録</option>
           <option value="skip" ${v === 'skip' ? 'selected' : ''}>取り込まない</option>
@@ -100,7 +100,7 @@ function sessionsSection() {
             <div class="row between"><b>${esc(e.name)}</b>
               <button class="x-btn" data-action="del-entry" data-s="${si}" data-e="${ei}" aria-label="この種目を除外">×</button></div>
             <div class="raw small">元：${esc(e.rawScheme)}｜${esc(e.rawResult) || '（空欄）'}</div>
-            <label class="block small">重量×回数（カンマ区切り）<input type="text" data-iin="sets" data-s="${si}" data-e="${ei}" value="${esc(e.text)}"></label>
+            <label class="block small">重量×回数（カンマ区切り。先頭に D でドロップセット）<input type="text" data-iin="sets" data-s="${si}" data-e="${ei}" value="${esc(e.text)}"></label>
             <label class="block small">メモ<input type="text" data-iin="memo" data-s="${si}" data-e="${ei}" value="${esc(e.memo)}"></label>
             ${e.warnings.map((w) => `<div class="warn-msg">⚠ ${esc(w)}</div>`).join('')}
           </div>`;

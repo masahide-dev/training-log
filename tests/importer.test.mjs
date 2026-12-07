@@ -53,3 +53,12 @@ test('確認画面の入力形式', () => {
     { w: 55, r: null, target: 8 },
   ]);
 });
+
+test('設定より多く、前より軽いセットはドロップセット', () => {
+  const r = parseSheet('2026/10/01\tベンチプレス\t4×8\t50,50,50,50,40(6),30(8)\n', []);
+  const sets = r.sessions[0].entries[0].sets;
+  assert.equal(sets.filter((s) => s.drop).length, 2);
+  assert.deepEqual(sets[5], { w: 30, r: 8, target: null, drop: true });
+  assert.equal(r.sessions[0].entries[0].warnings.length, 0);
+  assert.deepEqual(textToSets('D30×8', [8]), [{ w: 30, r: 8, target: null, drop: true }]);
+});

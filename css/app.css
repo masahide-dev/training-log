@@ -185,6 +185,9 @@ input[type="date"] { width: auto; }
   height: 44px; border-radius: 11px; border: 1px solid var(--line);
   background: var(--card2); color: var(--muted); font-size: 1.2rem; cursor: pointer;
 }
+.set-row.drop { padding-left: 14px; }
+.set-row.drop .set-no { color: var(--accent); font-size: .85rem; }
+.set.drop { color: var(--muted); }
 .set-row.done .check { background: var(--good); color: #062612; border-color: var(--good); }
 .set-row.done input { border-color: color-mix(in srgb, var(--good) 50%, var(--line)); }
 .memo { margin-top: 8px; }

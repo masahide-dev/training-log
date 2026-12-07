@@ -29,7 +29,7 @@ export function history(sessionList, exId) {
 /** 1回のセッションでの代表値：最大重量（アシストは最小）とその回数 */
 export function topSet(entry, equip) {
   // 回数が分からない記録（読込データ）も重量としては数える
-  const sets = (entry.sets || []).filter((s) => s.w != null && (s.r == null || s.r > 0));
+  const sets = (entry.sets || []).filter((s) => s.w != null && !s.drop && (s.r == null || s.r > 0));
   if (!sets.length) return null;
   const assist = equip === 'assist';
   const rr = (s) => s.r ?? 0;
@@ -81,7 +81,8 @@ export function suggest(ex, prevEntry, targets, type = 'straight') {
   const assist = ex.equip === 'assist';
   const dir = assist ? -1 : 1;
   const inc = Number(ex.inc) || 0;
-  const prev = (prevEntry.sets || []).filter((s) => s.w != null);
+  // ドロップセットは提案の判定に使わない
+  const prev = (prevEntry.sets || []).filter((s) => s.w != null && !s.drop);
   if (!prev.length) {
     return { weights: Array(n).fill(null), message: '前回の重量の記録なし', tone: 'new' };
   }

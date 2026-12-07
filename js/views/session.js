@@ -17,13 +17,14 @@ function entryCard(s, e, i) {
   const label = schemeLabel(e.type, e.sets.map((x) => x.target).filter((x) => x != null));
   const assist = ex?.equip === 'assist';
 
+  let no = 0;
   const rows = e.sets
     .map(
-      (st, k) => `<div class="set-row ${st.done ? 'done' : ''}">
-        <span class="set-no">${k + 1}</span>
+      (st, k) => `<div class="set-row ${st.done ? 'done' : ''} ${st.drop ? 'drop' : ''}">
+        <span class="set-no">${st.drop ? 'D' : ++no}</span>
         <label class="field w"><input type="text" inputmode="decimal" enterkeyhint="next" data-in="w" data-e="${i}" data-s="${k}" value="${fmtNum(st.w)}" placeholder="—" aria-label="${k + 1}セット目 重量"><span>${assist ? '補助' : 'kg'}</span></label>
         <span class="x">×</span>
-        <label class="field r"><input type="text" inputmode="numeric" enterkeyhint="done" data-in="r" data-e="${i}" data-s="${k}" value="${st.r ?? ''}" placeholder="${st.target ?? ''}" aria-label="${k + 1}セット目 回数"><span>回</span></label>
+        <label class="field r"><input type="text" inputmode="numeric" enterkeyhint="done" data-in="r" data-e="${i}" data-s="${k}" value="${st.r ?? ''}" placeholder="${st.drop ? '' : st.target ?? ''}" aria-label="${k + 1}セット目 回数"><span>回</span></label>
         <button class="check" data-action="done" data-e="${i}" data-s="${k}" aria-label="${k + 1}セット目 完了">✓</button>
       </div>`,
     )
@@ -63,6 +64,7 @@ function entryCard(s, e, i) {
     <div class="sets">${rows}</div>
     <div class="row gap">
       <button class="btn small" data-action="add-set" data-e="${i}">＋ セット</button>
+      <button class="btn small" data-action="add-drop" data-e="${i}" title="重量を下げてすぐ続けるセット。提案の判定には使いません">＋ ドロップ</button>
       ${e.sets.length ? `<button class="btn small ghost" data-action="del-set" data-e="${i}">− セット</button>` : ''}
     </div>
     <textarea class="memo" rows="2" data-in="memo" data-e="${i}" placeholder="この種目のメモ（次回この種目で表示されます）">${esc(e.memo || '')}</textarea>
@@ -137,17 +139,24 @@ export const actions = {
     const st = e.sets[+el.dataset.s];
     st.done = !st.done;
     if (st.done) {
-      if (st.r == null && st.target != null) st.r = st.target;
-      if (st.w == null && +el.dataset.s > 0) st.w = e.sets[+el.dataset.s - 1].w;
+      if (st.r == null && st.target != null && !st.drop) st.r = st.target;
+      if (st.w == null && +el.dataset.s > 0 && !st.drop) st.w = e.sets[+el.dataset.s - 1].w;
       timer.unlockAudio();
-      if (current.status === 'active') timer.start(store.settings().restSec || 90);
+      // ドロップセットは休憩なしで続けるので、タイマーは次のセットが続くときだけ
+      const next = e.sets[+el.dataset.s + 1];
+      if (current.status === 'active' && !next?.drop) timer.start(store.settings().restSec || 90);
+      else if (next?.drop) timer.stop();
     }
     commit(ctx);
   },
   'add-set': (el, ctx) => {
     const e = current.entries[+el.dataset.e];
-    const last = e.sets[e.sets.length - 1];
+    const last = [...e.sets].reverse().find((x) => !x.drop);
     e.sets.push({ w: last?.w ?? null, r: null, target: last?.target ?? null, done: false });
+    commit(ctx);
+  },
+  'add-drop': (el, ctx) => {
+    current.entries[+el.dataset.e].sets.push({ w: null, r: null, target: null, done: false, drop: true });
     commit(ctx);
   },
   'del-set': (el, ctx) => {

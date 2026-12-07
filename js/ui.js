@@ -53,7 +53,8 @@ export function setsSummary(sets, { showTarget = false } = {}) {
       const miss = s.r != null && s.target != null && s.r < s.target;
       const over = s.r != null && s.target != null && s.r > s.target;
       const r = s.r != null ? `×${s.r}` : '';
-      const cls = miss ? 'miss' : over ? 'over' : '';
+      const cls = s.drop ? 'drop' : miss ? 'miss' : over ? 'over' : '';
+      if (s.drop) return `<span class="set drop" title="ドロップセット">↓${fmtNum(s.w)}${r}</span>`;
       const tgt = showTarget && s.target != null && s.r !== s.target ? `<small>/${s.target}</small>` : '';
       return `<span class="set ${cls}">${fmtNum(s.w)}${r}${tgt}</span>`;
     })

@@ -214,7 +214,8 @@ const PART_RULES = [
   [/腹筋|アブ|クランチ|レッグレイズ|プランク/, 'abs'],
   [/バイセップ|カール(?!.*レッグ)|ハンマー/, 'biceps'],
   [/トライセップ|フレンチ|スカル|ディップス|プッシュダウン|キックバック/, 'triceps'],
-  [/レッグ|スクワット|ランジ|カーフ|デッド|デット/, 'legs'],
+  [/デッド|デット/, 'back'],
+  [/レッグ|スクワット|ランジ|カーフ/, 'legs'],
   [/ロウ|ロー|ラット|懸垂|チンニング|シュラッグ|プルオーバー|プルダウン/, 'back'],
   [/ベンチ|チェスト|フライ|ペック|プレス|ディップ/, 'chest'],
 ];
@@ -331,15 +332,24 @@ function buildEntry(rawName, rawScheme, rawResult) {
   const { tokens, memo: resMemo, dotSplit } = parseResults(rawResult);
   const warnings = [];
   const targets = scheme?.reps || [];
-  const sets = tokens.map((t, k) => {
+  const pyramid = scheme?.type === 'pyramid';
+  const sets = [];
+  tokens.forEach((t, k) => {
+    // 設定セット数を超えて、前のセットより軽いもの → ドロップセットとみなす
+    const prevW = sets.length ? sets[sets.length - 1].w : null;
+    if (!pyramid && targets.length && k >= targets.length && prevW != null && t.w < prevW) {
+      sets.push({ w: t.w, r: t.r !== undefined ? t.r : null, target: null, drop: true });
+      return;
+    }
     const target = targets.length ? targets[Math.min(k, targets.length - 1)] : null;
     const r = t.r !== undefined ? t.r : target;
-    return { w: t.w, r, target, inferred: t.r === undefined };
+    sets.push({ w: t.w, r, target, inferred: t.r === undefined });
   });
+  const extra = sets.filter((x) => !x.drop).length;
   if (dotSplit) warnings.push('「45.50.55」のようなピリオド区切りを分けて読みました');
   if (tokens.some((t) => t.merged)) warnings.push('「51,4」のようなカンマを小数点として読みました');
-  if (targets.length && tokens.length > targets.length && scheme.type !== 'pyramid')
-    warnings.push(`記録が${tokens.length}セットあり、設定（${targets.length}セット）より多い`);
+  if (targets.length && extra > targets.length && !pyramid)
+    warnings.push(`記録が${extra}セットあり、設定（${targets.length}セット）より多い。アップ（準備運動）のセットなら消してください`);
   if (rawResult.trim() && !tokens.length) warnings.push('重量を読み取れませんでした');
   if (!targets.length && tokens.length && tokens.every((t) => t.r === undefined))
     warnings.push('レップ設定がないため回数は空欄');
@@ -356,8 +366,9 @@ function buildEntry(rawName, rawScheme, rawResult) {
 }
 
 // ---------- 確認画面での編集用：「60×8, 55×7」形式 ----------
+// 先頭の D はドロップセット（例 D30×8）
 export const setsToText = (sets) =>
-  sets.map((s) => (s.r != null ? `${fmtNum(s.w ?? '')}×${s.r}` : fmtNum(s.w ?? ''))).join(', ');
+  sets.map((s) => (s.drop ? 'D' : '') + (s.r != null ? `${fmtNum(s.w ?? '')}×${s.r}` : fmtNum(s.w ?? ''))).join(', ');
 
 export function textToSets(text, targets = []) {
   return normalizeWidth(text || '')
@@ -365,10 +376,13 @@ export function textToSets(text, targets = []) {
     .map((x) => x.trim())
     .filter(Boolean)
     .map((tok, k) => {
-      const m = tok.match(/^(\d+(?:\.\d+)?)?\s*(?:[×xX*]\s*(\d+))?$/);
-      const target = targets.length ? targets[Math.min(k, targets.length - 1)] : null;
+      const m = tok.match(/^([dDＤ])?(\d+(?:\.\d+)?)?\s*(?:[×xX*]\s*(\d+))?$/);
       if (!m) return null;
-      return { w: m[1] != null ? +m[1] : null, r: m[2] != null ? +m[2] : null, target };
+      const drop = !!m[1];
+      const target = !drop && targets.length ? targets[Math.min(k, targets.length - 1)] : null;
+      const set = { w: m[2] != null ? +m[2] : null, r: m[3] != null ? +m[3] : null, target };
+      if (drop) set.drop = true;
+      return set;
     })
     .filter(Boolean);
 }
